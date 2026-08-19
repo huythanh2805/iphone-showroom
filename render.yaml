@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: iphone-showroom-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: corepack enable && corepack prepare pnpm@10.33.0 --activate && pnpm install --frozen-lockfile && pnpm --filter api prisma:generate && pnpm --filter api build
+    startCommand: pnpm --filter api prisma:deploy && node apps/api/dist/main.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3333
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_TTL
+        value: 15m
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_TTL
+        value: 7d
+      - key: CORS_ORIGIN
+        sync: false
+      - key: MEDIA_UPLOAD_DIR
+        value: ./uploads
+      - key: MEDIA_PUBLIC_URL
+        sync: false
